@@ -1,61 +1,95 @@
-import React, { useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
-// 1. Import 'CameraView' and the new 'useCameraPermissions' hook
+import React, { useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Button, Alert } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useTheme } from '../../context/ThemeContext';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export default function CameraScreen({ navigation }) {
-  // 2. Use the new permissions hook
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef(null);
 
-  // The hook handles asking for permission automatically, but we can call this if needed.
-  // We'll rely on the initial check for now.
   if (!permission) {
-    // Camera permissions are still loading
-    return <View />;
+    return <View style={styles.container} />;
   }
 
   if (!permission.granted) {
-    // Camera permissions are not granted yet
     return (
-      <View style={styles.container}>
-        <Text style={{ textAlign: 'center' }}>We need your permission to show the camera</Text>
-        <TouchableOpacity onPress={requestPermission} style={styles.permissionButton}>
-          <Text>Grant Permission</Text>
-        </TouchableOpacity>
+      <View style={styles.permissionContainer}>
+        <Text style={styles.permissionText}>We need your permission to show the camera</Text>
+        <Button onPress={requestPermission} title="Grant Permission" color={theme.colors.primary} />
       </View>
     );
   }
 
   const takePicture = async () => {
     if (cameraRef.current) {
-      const options = { quality: 0.5 }; // base64 is not needed for this flow
-      const data = await cameraRef.current.takePictureAsync(options);
-      navigation.navigate('Home', { photoUri: data.uri });
+      try {
+        const options = { quality: 0.5 };
+        const data = await cameraRef.current.takePictureAsync(options);
+
+        if (data && data.uri) {
+          // --- FIX: Navigate back to the PREVIOUS screen ---
+          // This makes the component reusable for both flows.
+          const routes = navigation.getState()?.routes;
+          const prevRouteName = routes[routes.length - 2]?.name;
+          
+          if (prevRouteName) {
+            navigation.navigate({
+              name: prevRouteName,
+              params: { photoUri: data.uri },
+              merge: true,
+            });
+          } else {
+             // Fallback in case we can't find the previous screen
+             navigation.goBack();
+          }
+
+        } else {
+          Alert.alert("Error", "Failed to capture photo. Please try again.");
+        }
+      } catch (error) {
+        console.error("Error taking photo:", error);
+        Alert.alert("Error", "Failed to take a photo. Please try again.");
+      }
     }
   };
 
   return (
     <View style={styles.container}>
-      {/* 3. Use the new 'CameraView' component with the 'facing' prop */}
       <CameraView 
         style={styles.camera} 
         facing="front"
         ref={cameraRef}
       />
       <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.button} onPress={takePicture}>
-          <Text style={styles.text}> Take Picture </Text>
+        <TouchableOpacity style={styles.shutterButton} onPress={takePicture}>
+          <MaterialCommunityIcons name="camera-iris" size={60} color={theme.colors.primary} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const getStyles = (theme) => StyleSheet.create({
   container: { 
     flex: 1,
     justifyContent: 'center',
+    backgroundColor: theme.colors.background,
+  },
+  permissionContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+    backgroundColor: theme.colors.background,
+  },
+  permissionText: {
+    textAlign: 'center',
+    fontSize: 18,
+    color: theme.colors.text,
+    marginBottom: 20,
   },
   camera: { 
     flex: 1,
@@ -68,22 +102,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: 'transparent',
   },
-  button: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: '#fff',
+  shutterButton: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(255, 255, 255, 0.9)',
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  permissionButton: {
-    marginTop: 20,
-    padding: 15,
-    borderRadius: 10,
-    backgroundColor: '#ddd',
-  },
-  text: { 
-    fontSize: 18, 
-    color: 'black',
+    borderWidth: 2,
+    borderColor: theme.colors.primary,
   },
 });

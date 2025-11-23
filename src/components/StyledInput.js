@@ -9,10 +9,10 @@ export default function StyledInput({ iconName, ...props }) {
 
   return (
     <View style={styles.inputContainer}>
-      {iconName && <MaterialCommunityIcons name={iconName} size={22} color={theme.secondaryText} style={styles.icon} />}
+      {iconName && <MaterialCommunityIcons name={iconName} size={22} color={theme.colors.secondaryText} style={styles.icon} />}
       <TextInput
         style={styles.input}
-        placeholderTextColor={theme.secondaryText}
+        placeholderTextColor={theme.colors.secondaryText}
         {...props}
       />
     </View>
@@ -23,9 +23,9 @@ const getStyles = (theme) => StyleSheet.create({
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.background,
+    backgroundColor: theme.colors.background,
     borderWidth: 1,
-    borderColor: theme.border,
+    borderColor: theme.colors.border,
     borderRadius: 12,
     paddingHorizontal: 15,
     marginVertical: 10,
@@ -37,7 +37,8 @@ const getStyles = (theme) => StyleSheet.create({
   input: {
     flex: 1,
     height: 50,
-    color: theme.text,
+    color: theme.colors.text,
     fontSize: 16,
+    fontFamily: 'Poppins_400Regular',
   },
 });

@@ -15,7 +15,8 @@ export default function StyledButton({ title, onPress, disabled }) {
 
 const getStyles = (theme) => StyleSheet.create({
   button: {
-    backgroundColor: theme.primary,
+    // --- FIX: Access color from theme.colors ---
+    backgroundColor: theme.colors.primary,
     padding: 15,
     borderRadius: 12,
     alignItems: 'center',
@@ -28,6 +29,7 @@ const getStyles = (theme) => StyleSheet.create({
     fontWeight: 'bold',
   },
   disabled: {
-    backgroundColor: theme.secondaryText,
+    // --- FIX: Access color from theme.colors ---
+    backgroundColor: theme.colors.secondaryText,
   }
 });

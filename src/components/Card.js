@@ -10,7 +10,8 @@ export default function Card({ children, style }) {
 
 const getStyles = (theme) => StyleSheet.create({
   card: {
-    backgroundColor: theme.card,
+    // --- FIX: Access the color from theme.colors ---
+    backgroundColor: theme.colors.card,
     borderRadius: 16,
     padding: 20,
     width: '100%',
